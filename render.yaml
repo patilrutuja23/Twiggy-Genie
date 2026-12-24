@@ -1,0 +1,34 @@
+# Render Blueprint for Twiggy Genie Backend (Commerce API + /mcp Streamable HTTP)
+services:
+  - type: web
+    name: twiggy-genie-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Set to Neon PostgreSQL connection string (postgresql://...?sslmode=require)
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRE_MINUTES
+        value: "1440"
+      - key: GEMINI_API_KEY
+        sync: false # Set your Google AI Studio Gemini API key
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: CORS_ORIGINS
+        sync: false # Set to your Vercel frontend URL, e.g. https://twiggy-genie.vercel.app
+      - key: DELIVERY_FEE_FLAT
+        value: "35"
+      - key: TAX_RATE
+        value: "0.05"
+      - key: CONFIRMATION_TTL_SECONDS
+        value: "600"
+      - key: HIGH_VALUE_THRESHOLD
+        value: "2000"

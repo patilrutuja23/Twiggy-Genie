@@ -20,7 +20,6 @@ export const ProfilePage: React.FC = () => {
   const [address, setAddress] = useState(user?.address || '')
   const [diet, setDiet] = useState<Diet>(user?.diet || 'veg')
   const [allergens, setAllergens] = useState<string[]>(user?.allergens || [])
-  const [budget, setBudget] = useState<string>(user?.default_budget ? String(user.default_budget) : '')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -41,7 +40,6 @@ export const ProfilePage: React.FC = () => {
         address,
         diet,
         allergens,
-        default_budget: budget ? Number(budget) : undefined,
       })
       await refreshUser()
       setSaved(true)
@@ -57,7 +55,7 @@ export const ProfilePage: React.FC = () => {
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold text-ink">Profile &amp; Safety Preferences</h1>
         <p className="mt-1 text-sm text-muted">
-          These settings are enforced server-side on every cart addition, order preview, and MCP tool call.
+          Your diet and allergen rules are enforced server-side on every cart addition, preview, and MCP tool call. Set your budget per order while browsing or chatting with Genie.
         </p>
       </div>
 
@@ -88,26 +86,13 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-semibold text-ink/80">Delivery Address</label>
-            <input
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className="w-full rounded-xl border border-ink/15 bg-cream/40 px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-ink/80">Default Budget (₹)</label>
-            <input
-              type="number"
-              min={50}
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              placeholder="500"
-              className="w-full rounded-xl border border-ink/15 bg-cream/40 px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-ink/80">Delivery Address</label>
+          <input
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            className="w-full rounded-xl border border-ink/15 bg-cream/40 px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none"
+          />
         </div>
 
         <div>
@@ -159,7 +144,7 @@ export const ProfilePage: React.FC = () => {
         {error && <div className="rounded-xl bg-red-50 px-4 py-2.5 text-xs text-red-700">{error}</div>}
         {saved && (
           <div className="flex items-center gap-2 rounded-xl bg-leaf-soft px-4 py-2.5 text-xs font-semibold text-leaf">
-            <CheckCircle2 className="h-4 w-4" /> Preferences saved and active for all MCP calls.
+            <CheckCircle2 className="h-4 w-4" /> Preferences saved and active for all browsing and MCP calls.
           </div>
         )}
 

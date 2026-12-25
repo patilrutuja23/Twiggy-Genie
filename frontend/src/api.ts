@@ -84,6 +84,18 @@ export const api = {
     return apiRequest<{ count: number; restaurants: Restaurant[] }>(`/api/restaurants?${qs.toString()}`)
   },
 
+  smartSearchRestaurants: (q: string, opts?: { city?: string; open_only?: boolean }) => {
+    const qs = new URLSearchParams({ q })
+    if (opts?.city) qs.set('city', opts.city)
+    if (opts?.open_only !== undefined) qs.set('open_only', String(opts.open_only))
+    return apiRequest<{
+      count: number
+      parsed_filters: Record<string, unknown>
+      extracted_tags: string[]
+      restaurants: Restaurant[]
+    }>(`/api/restaurants/smart-search?${qs.toString()}`)
+  },
+
   getMenu: (restaurantId: string) =>
     apiRequest<{ restaurant: Restaurant; total_dishes: number; dishes: import('./types').Dish[] }>(
       `/api/restaurants/${encodeURIComponent(restaurantId)}/menu`

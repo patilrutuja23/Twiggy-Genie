@@ -61,7 +61,7 @@ export const GenieChatPage: React.FC = () => {
       role: 'assistant',
       content: `Hi! I'm **Genie**, your Twiggy AI ordering assistant for **${user?.city || 'your city'}**.\n\nYour guardrails are active (**${user?.diet || 'veg'}** diet${
         user?.allergens?.length ? `, blocking **${user.allergens.join(', ')}**` : ''
-      }${user?.default_budget ? `, default budget **₹${user.default_budget}**` : ''}). Tell me what you're craving, or ask me to browse open restaurants, swap dishes, or preview your cart!`,
+      }). Tell me what you're craving along with today's budget or time limit, or browse restaurants manually from the **Browse** tab!`,
     },
   ])
   const [input, setInput] = useState('')

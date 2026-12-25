@@ -69,6 +69,7 @@ def search_restaurants(
     open_only: bool = False,
     respect_user_diet: bool = False,
     respect_user_allergens: bool = False,
+    exclude_allergens: Optional[list[str]] = None,
     limit: int = 20,
 ) -> list[dict[str, Any]]:
     effective_city = (city or "").strip() or None
@@ -106,7 +107,10 @@ def search_restaurants(
         dishes_by_rest[d.restaurant_id].append(d)
 
     norm_user_diet = normalize_diet(user.diet)
-    norm_user_allergens = normalize_allergens(user.allergens)
+    norm_user_allergens = set(normalize_allergens(user.allergens))
+    if exclude_allergens:
+        norm_user_allergens.update(normalize_allergens(exclude_allergens))
+    effective_excluded = sorted(norm_user_allergens)
 
     results: list[dict[str, Any]] = []
     for r in restaurants:
@@ -139,8 +143,8 @@ def search_restaurants(
                 ok_d, _ = is_dish_diet_compatible(d, norm_user_diet)
                 if not ok_d:
                     continue
-            if respect_user_allergens and norm_user_allergens:
-                ok_a, _, _ = check_dish_allergens(d, norm_user_allergens)
+            if (respect_user_allergens and effective_excluded) or exclude_allergens:
+                ok_a, _, _ = check_dish_allergens(d, effective_excluded if respect_user_allergens else exclude_allergens)
                 if not ok_a:
                     continue
             if max_eta_minutes is not None:

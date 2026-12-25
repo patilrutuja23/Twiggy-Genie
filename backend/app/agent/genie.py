@@ -460,11 +460,42 @@ async def run_genie_turn(
         yield _sse_event("done", {})
 
     except Exception as exc:
+        err_text = str(exc)
+        if "CONSUMER_SUSPENDED" in err_text or "has been suspended" in err_text.lower():
+            friendly = (
+                "Your Google Gemini API project has been suspended (`CONSUMER_SUSPENDED`). "
+                "Please create a fresh Gemini API key in a new project at Google AI Studio "
+                "(https://aistudio.google.com/apikey), update `GEMINI_API_KEY` on Render / `backend/.env`, "
+                "and redeploy. Meanwhile, **Browse & manual ordering** and smart preference search remain fully active!"
+            )
+            code = "GEMINI_CONSUMER_SUSPENDED"
+        elif "API_KEY_INVALID" in err_text or "API key not valid" in err_text:
+            friendly = (
+                "The configured `GEMINI_API_KEY` is invalid. Update it with a valid key from "
+                "https://aistudio.google.com/apikey and restart the backend."
+            )
+            code = "GEMINI_API_KEY_INVALID"
+        elif "PERMISSION_DENIED" in err_text:
+            friendly = (
+                "Gemini API denied access (`PERMISSION_DENIED`). Verify that the Generative Language API "
+                "is enabled and the key belongs to an active Google Cloud / AI Studio project."
+            )
+            code = "GEMINI_PERMISSION_DENIED"
+        elif "RESOURCE_EXHAUSTED" in err_text or "429" in err_text:
+            friendly = (
+                "Gemini API rate limit or quota reached (`429 RESOURCE_EXHAUSTED`). "
+                "Please try again shortly or check your API quota."
+            )
+            code = "GEMINI_QUOTA_EXCEEDED"
+        else:
+            friendly = f"Genie encountered an error: {err_text}"
+            code = "AGENT_ERROR"
+
         yield _sse_event(
             "error",
             {
-                "code": "AGENT_ERROR",
-                "message": f"Genie encountered an error: {exc}",
+                "code": code,
+                "message": friendly,
             },
         )
         yield _sse_event("done", {})

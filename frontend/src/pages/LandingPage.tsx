@@ -22,10 +22,10 @@ export const LandingPage: React.FC = () => {
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to={user ? '/genie' : '/auth'}
+            to={user ? '/browse' : '/auth'}
             className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white shadow-lift hover:bg-accent-hover transition-colors"
           >
-            {user ? 'Open Genie Chat' : 'Sign in'}
+            {user ? 'Browse Restaurants' : 'Sign in'}
             <ArrowRight className="h-4 w-4" />
           </Link>
           {!user && (

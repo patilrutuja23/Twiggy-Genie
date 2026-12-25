@@ -56,12 +56,11 @@ export const AuthPage: React.FC = () => {
           city,
           diet,
           allergens,
-          default_budget: budget > 0 ? budget : undefined,
         })
       } else {
         await quickEvalSession({ diet, allergens, city, budget: budget > 0 ? budget : 500 })
       }
-      navigate('/genie')
+      navigate('/browse')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed')
     } finally {
@@ -196,7 +195,7 @@ export const AuthPage: React.FC = () => {
 
           {(tab === 'signup' || tab === 'eval') && (
             <>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={tab === 'eval' ? 'grid gap-3 sm:grid-cols-2' : ''}>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-ink/80">City</label>
                   <select
@@ -209,17 +208,19 @@ export const AuthPage: React.FC = () => {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-ink/80">Default Budget (₹)</label>
-                  <input
-                    type="number"
-                    min={100}
-                    step={50}
-                    value={budget}
-                    onChange={(e) => setBudget(Number(e.target.value))}
-                    className="w-full rounded-xl border border-ink/15 bg-cream/40 px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  />
-                </div>
+                {tab === 'eval' && (
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-ink/80">Demo Budget (₹)</label>
+                    <input
+                      type="number"
+                      min={100}
+                      step={50}
+                      value={budget}
+                      onChange={(e) => setBudget(Number(e.target.value))}
+                      className="w-full rounded-xl border border-ink/15 bg-cream/40 px-3.5 py-2.5 text-sm focus:border-accent focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
 
               <div>

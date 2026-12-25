@@ -258,3 +258,57 @@ def test_genie_agent_blocks_unconfirmed_place_order_and_streams_mcp_trace(client
 
     after_orders = db_session.query(Order).filter(Order.user_id == me["id"]).count()
     assert after_orders == before_orders == 0
+
+
+def test_smart_nlp_search_endpoint_parses_preferences_and_enforces_safety(client):
+    token = get_eval_token(client, diet="veg", allergens=["peanut"], city="Bengaluru")
+    resp = client.get(
+        "/api/restaurants/smart-search",
+        params={"q": "spicy veg under 350 no dairy"},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    f = body["parsed_filters"]
+    assert f["veg_only"] is True
+    assert f["max_price"] == 350
+    assert f["min_spice_level"] == 3
+    assert "dairy" in f["exclude_allergens"]
+    assert len(body["extracted_tags"]) >= 3
+    for r in body["restaurants"]:
+        for d in r["sample_dishes"]:
+            assert d["veg_type"] == "veg"
+            assert d["price"] <= 350
+            assert d["spice_level"] >= 3
+            assert "dairy" not in (d["allergens"] or [])
+            assert "peanut" not in (d["allergens"] or [])
+
+
+def test_genie_agent_maps_consumer_suspended_error_to_friendly_message(client, monkeypatch):
+    from google import genai
+
+    class _BrokenModels:
+        async def generate_content(self, **_kwargs):
+            raise RuntimeError(
+                "403 PERMISSION_DENIED. {'error': {'code': 403, 'message': \"Permission denied: Consumer 'projects/971771764985' has been suspended.\"}}"
+            )
+
+    class _BrokenClient:
+        def __init__(self, api_key):
+            self.aio = pytypes.SimpleNamespace(models=_BrokenModels())
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "suspended-key")
+    monkeypatch.setattr(genai, "Client", _BrokenClient)
+
+    token = get_eval_token(client, diet="veg", allergens=[], city="Bengaluru")
+    resp = client.post(
+        "/api/chat/stream",
+        json={"message": "find food", "history": []},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 200
+    events = _parse_sse_events(resp.text)
+    err_ev = next(v for k, v in events if k == "error")
+    assert err_ev["code"] == "GEMINI_CONSUMER_SUSPENDED"
+    assert "aistudio.google.com/apikey" in err_ev["message"]
+    assert "Browse & manual ordering" in err_ev["message"]

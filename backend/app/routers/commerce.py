@@ -18,6 +18,7 @@ from app.services import cart as cart_svc
 from app.services import catalog as catalog_svc
 from app.services import orders as order_svc
 from app.services.guardrails import GuardrailViolationError
+from app.services.nlp_search import parse_nlp_query
 
 router = APIRouter(prefix="/api", tags=["commerce"])
 
@@ -79,6 +80,47 @@ def list_restaurants(
         limit=limit,
     )
     return {"count": len(results), "restaurants": results}
+
+
+@router.get("/restaurants/smart-search")
+def smart_search_restaurants(
+    q: str = Query(default="", max_length=400),
+    city: Optional[str] = Query(default=None),
+    open_only: bool = Query(default=False),
+    respect_user_diet: bool = Query(default=True),
+    respect_user_allergens: bool = Query(default=True),
+    limit: int = Query(default=30, ge=1, le=50),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Natural-language preference search over the real restaurant/dish catalog."""
+    parsed = parse_nlp_query(q, default_city=city or current_user.city)
+    f = parsed["filters"]
+    results = catalog_svc.search_restaurants(
+        db,
+        current_user,
+        city=f["city"],
+        cuisine=f["cuisine"],
+        query=f["query"],
+        veg_only=f["veg_only"],
+        jain_friendly=f["jain_friendly"],
+        max_price=f["max_price"],
+        min_rating=f["min_rating"],
+        min_spice_level=f["min_spice_level"],
+        max_spice_level=f["max_spice_level"],
+        max_eta_minutes=f["max_eta_minutes"],
+        open_only=open_only or f["open_only"],
+        respect_user_diet=respect_user_diet,
+        respect_user_allergens=respect_user_allergens,
+        exclude_allergens=f["exclude_allergens"] or None,
+        limit=limit,
+    )
+    return {
+        "count": len(results),
+        "parsed_filters": f,
+        "extracted_tags": parsed["tags"],
+        "restaurants": results,
+    }
 
 
 @router.get("/restaurants/{restaurant_id}/menu")

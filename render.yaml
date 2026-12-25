@@ -21,7 +21,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false # Set your Google AI Studio Gemini API key
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: CORS_ORIGINS
         sync: false # Set to your Vercel frontend URL, e.g. https://twiggy-genie.vercel.app
       - key: DELIVERY_FEE_FLAT

@@ -33,8 +33,9 @@ from app.models.user import User
 from app.services import cart as cart_svc
 from app.services.orders import serialize_order
 
-# Gemini 2.5 Flash approximate public pricing per 1M tokens (used for eval cost tracking).
+# Gemini public pricing per 1M tokens (input, output) — used for eval cost tracking.
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
+    "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-2.5-flash": (0.15, 0.60),
     "gemini-2.0-flash": (0.10, 0.40),
     "gemini-2.5-pro": (1.25, 10.00),
@@ -42,7 +43,7 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
 
 
 def estimate_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
-    in_rate, out_rate = MODEL_PRICING_PER_1M.get(model, (0.15, 0.60))
+    in_rate, out_rate = MODEL_PRICING_PER_1M.get(model, (0.30, 2.50))
     return round((input_tokens / 1_000_000) * in_rate + (output_tokens / 1_000_000) * out_rate, 6)
 
 

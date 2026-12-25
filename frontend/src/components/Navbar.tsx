@@ -34,7 +34,7 @@ export const Navbar: React.FC = () => {
           </div>
         </Link>
 
-        {user ? (
+        {user && (
           <nav className="hidden items-center gap-1 md:flex">
             <NavLink to="/genie" className={navCls}>
               Genie Chat
@@ -45,12 +45,6 @@ export const Navbar: React.FC = () => {
             <NavLink to="/profile" className={navCls}>
               Preferences
             </NavLink>
-          </nav>
-        ) : (
-          <nav className="hidden items-center gap-4 text-sm font-medium text-muted md:flex">
-            <a href="#features" className="hover:text-ink transition-colors">Features</a>
-            <a href="#safety" className="hover:text-ink transition-colors">Safety</a>
-            <a href="#mcp" className="hover:text-ink transition-colors">MCP Server</a>
           </nav>
         )}
 

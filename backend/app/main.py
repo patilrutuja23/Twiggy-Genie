@@ -34,9 +34,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             "Using default development JWT_SECRET_KEY — set a strong secret before deploying."
         )
 
-    if not settings.GEMINI_API_KEY:
+    if not settings.GROQ_API_KEY:
         logger.warning(
-            "GEMINI_API_KEY is not configured; Genie AI chat will return GEMINI_API_KEY_MISSING."
+            "GROQ_API_KEY is not configured; Genie AI chat will return GROQ_API_KEY_MISSING."
         )
 
     # Ensure schema exists and auto-seed idempotently when restaurants table is empty.

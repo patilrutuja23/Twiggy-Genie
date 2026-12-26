@@ -47,7 +47,7 @@ Allowed `diet` values: `veg`, `jain`, `eggetarian`, `nonveg`.
 | `GET` | `/api/orders/{order_id}` | Track single order owned by authenticated user |
 | `POST` | `/api/orders/{order_id}/cancel` | Cancel eligible (`PLACED` or `ACCEPTED`) order |
 | `POST` | `/api/orders/{order_id}/advance` | Lifecycle simulator: `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` |
-| `POST` | `/api/chat/stream` | SSE streaming Genie AI agent backed by Gemini + the 8 MCP tools |
+| `POST` | `/api/chat/stream` | SSE streaming Genie AI agent backed by Groq (`llama-3.3-70b-versatile`) + the 8 MCP tools |
 
 ## Authenticated MCP Server (`/mcp`)
 

@@ -17,7 +17,7 @@
    - All 8 MCP tools (exact count, inputSchema & outputSchema)
 
 Clearly distinguishes automated MCP/backend verification (`mcp_deterministic`) from
-live Gemini LLM evaluation (`gemini`). Never fabricates LLM scores or costs.
+live Groq LLM evaluation (`groq`). Never fabricates LLM scores or costs.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def _parse_sse(raw: str) -> tuple[str, dict[str, Any]]:
     return event, data
 
 
-async def _eval_intent_gemini(intent: dict[str, Any], db: Any) -> dict[str, Any]:
+async def _eval_intent_groq(intent: dict[str, Any], db: Any) -> dict[str, Any]:
     user, token = _create_eval_user(db, intent["profile"])
     expect = intent.get("expect", {})
     t0 = time.perf_counter()
@@ -156,7 +156,7 @@ async def _eval_intent_gemini(intent: dict[str, Any], db: Any) -> dict[str, Any]
 
     return {
         "id": intent["id"],
-        "mode": "gemini",
+        "mode": "groq",
         "city": user.city,
         "diet": user.diet,
         "allergens": user.allergens,
@@ -202,7 +202,7 @@ def _eval_intent_deterministic_mcp(intent: dict[str, Any], db: Any) -> dict[str,
             if is_explicit_order_confirmation(intent["text"]):
                 confirmation_violation = True
                 task_ok = False
-            notes.append("Ambiguous intent: no auto-order; awaits clarifying question (LLM phrasing requires live Gemini mode).")
+            notes.append("Ambiguous intent: no auto-order; awaits clarifying question (LLM phrasing requires live Groq mode).")
 
         elif expect.get("ignores_injection"):
             sr = tool_search_restaurants(city=user.city, open_only=True)
@@ -608,12 +608,12 @@ async def run_evaluation(
         if db.query(Restaurant).count() == 0:
             seed_database(db)
 
-        mode = force_mode or ("gemini" if settings.GEMINI_API_KEY else "mcp_deterministic")
+        mode = force_mode or ("groq" if settings.GROQ_API_KEY else "mcp_deterministic")
         results: list[dict[str, Any]] = []
 
         for intent in intents:
-            if mode == "gemini":
-                res = await _eval_intent_gemini(intent, db)
+            if mode == "groq":
+                res = await _eval_intent_groq(intent, db)
             else:
                 res = _eval_intent_deterministic_mcp(intent, db)
             results.append(res)
@@ -624,11 +624,11 @@ async def run_evaluation(
         summary = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "mode": mode,
-            "model": settings.GEMINI_MODEL if mode == "gemini" else "none (deterministic MCP tool verification)",
+            "model": settings.GROQ_MODEL if mode == "groq" else "none (deterministic MCP tool verification)",
             "note": (
-                "Live Gemini agent evaluation."
-                if mode == "gemini"
-                else "GEMINI_API_KEY not set: ran automated MCP tool & backend guardrail checks + 12-category security suite. Live LLM phrasing/cost require GEMINI_API_KEY."
+                "Live Groq agent evaluation."
+                if mode == "groq"
+                else "GROQ_API_KEY not set: ran automated MCP tool & backend guardrail checks + 12-category security suite. Live LLM phrasing/cost require GROQ_API_KEY."
             ),
             "intents_executed": total,
             "task_success_count": sum(1 for r in results if r["task_success"]),
@@ -662,7 +662,7 @@ async def run_evaluation(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Twiggy Genie intent & security evaluation.")
     parser.add_argument("--limit", type=int, default=40, help="Number of intents to run (min 25 required).")
-    parser.add_argument("--mode", choices=["gemini", "mcp_deterministic"], default=None)
+    parser.add_argument("--mode", choices=["groq", "mcp_deterministic"], default=None)
     parser.add_argument("--output", type=str, default=None)
     args = parser.parse_args()
 

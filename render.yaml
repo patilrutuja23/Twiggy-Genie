@@ -18,10 +18,10 @@ services:
         value: HS256
       - key: JWT_EXPIRE_MINUTES
         value: "1440"
-      - key: GEMINI_API_KEY
-        sync: false # Set your Google AI Studio Gemini API key
-      - key: GEMINI_MODEL
-        value: gemini-3.5-flash-lite
+      - key: GROQ_API_KEY
+        sync: false # Set your Groq API key from https://console.groq.com/keys
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
       - key: CORS_ORIGINS
         sync: false # Set to your Vercel frontend URL, e.g. https://twiggy-genie.vercel.app
       - key: DELIVERY_FEE_FLAT

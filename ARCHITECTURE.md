@@ -8,7 +8,7 @@ Twiggy Genie consists of three logical components backed by a single PostgreSQL 
 flowchart LR
   User["User / Browser"] --> FE["React + Vite + TS + Tailwind\n(Vercel)"]
   FE -- "REST + JWT" --> API["Twiggy Commerce API\n(FastAPI on Render)"]
-  FE -- "SSE Chat Stream + JWT" --> Agent["Genie AI Web Agent\n(Gemini Tool Calling)"]
+  FE -- "SSE Chat Stream + JWT" --> Agent["Genie AI Web Agent\n(Groq Tool Calling)"]
   Ext["External MCP Client /\nMCP Inspector"] -- "Streamable HTTP + Bearer JWT\n/mcp" --> MCP["Twiggy MCP Server\n(Official MCP Python SDK)"]
   Agent -- "In-process / Same MCP Tool\nImplementations + JWT Context" --> MCP
   MCP --> Svc["Shared Domain & Safety Services\n(Guardrails, Pricing, ETA, Confirmation)"]
@@ -22,7 +22,7 @@ Both the **Genie AI Web Agent** and **external MCP clients** invoke the exact sa
 ## 2. Backend Module Layout (`backend/`)
 
 - `app/main.py`: FastAPI application mounting REST routes, SSE chat endpoint, and the Streamable HTTP MCP server at `/mcp` with proper lifespan management and CORS.
-- `app/config.py`: Pydantic Settings reading environment variables (`DATABASE_URL`, `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_EXPIRE_MINUTES`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `CORS_ORIGINS`, `CONFIRMATION_TTL_SECONDS`, `DELIVERY_FEE_FLAT`, `HIGH_VALUE_THRESHOLD`).
+- `app/config.py`: Pydantic Settings reading environment variables (`DATABASE_URL`, `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_EXPIRE_MINUTES`, `GROQ_API_KEY`, `GROQ_MODEL`, `CORS_ORIGINS`, `CONFIRMATION_TTL_SECONDS`, `DELIVERY_FEE_FLAT`, `HIGH_VALUE_THRESHOLD`).
 - `app/database.py`: SQLAlchemy 2.0 engine, session factory, Base declarative class, dialect-safe helpers (enabling `PRAGMA foreign_keys=ON` for SQLite test runs, pool pre-ping for Neon Postgres).
 - `app/models/`: Normalized SQLAlchemy ORM models (`user.py`, `catalog.py`, `cart.py`, `order.py`).
 - `app/schemas/`: Pydantic v2 request/response schemas and typed MCP tool I/O schemas.
@@ -37,7 +37,7 @@ Both the **Genie AI Web Agent** and **external MCP clients** invoke the exact sa
   - `server.py`: Official MCP Python SDK (`FastMCP` / Streamable HTTP) mounted at `/mcp`, authenticated via Bearer JWT middleware.
   - `tools.py`: Exactly 8 tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
 - `app/agent/`:
-  - `genie.py`: Gemini API (`google-genai`) tool-calling agent executing the exact 8 MCP tool functions bound to the authenticated user's token context, streaming SSE events (`token`, `tool_call`, `tool_result`, `cards`, `cart`, `preview`, `done`, `error`). Includes strict untrusted-data framing and prompt-injection resilience.
+  - `genie.py`: Groq API (`groq` `AsyncGroq`, default `llama-3.3-70b-versatile`) tool-calling agent executing the exact 8 MCP tool functions bound to the authenticated user's token context, streaming SSE events (`token`, `tool_call`, `tool_result`, `cards`, `cart`, `preview`, `done`, `error`). Includes strict untrusted-data framing and prompt-injection resilience.
   - `prompts.py`: System prompt enforcing untrusted data separation, clarifying questions on ambiguous requests, mandatory preview + explicit approval before `place_order`, and ₹2,000 double confirmation.
 - `app/routers/`:
   - `auth.py`: `/api/auth/signup`, `/api/auth/login`, `/api/auth/me`, `PUT /api/auth/me`, and exact evaluator endpoint `POST /api/eval/token`.

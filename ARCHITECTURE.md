@@ -37,7 +37,7 @@ Both the **Genie AI Web Agent** and **external MCP clients** invoke the exact sa
   - `server.py`: Official MCP Python SDK (`FastMCP` / Streamable HTTP) mounted at `/mcp`, authenticated via Bearer JWT middleware.
   - `tools.py`: Exactly 8 tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
 - `app/agent/`:
-  - `genie.py`: Groq API (`groq` `AsyncGroq`, default `llama-3.3-70b-versatile`) tool-calling agent executing the exact 8 MCP tool functions bound to the authenticated user's token context, streaming SSE events (`token`, `tool_call`, `tool_result`, `cards`, `cart`, `preview`, `done`, `error`). Includes strict untrusted-data framing and prompt-injection resilience.
+  - `genie.py`: Groq API (`groq` `AsyncGroq`, default `openai/gpt-oss-120b`) tool-calling agent executing the exact 8 MCP tool functions bound to the authenticated user's token context, streaming SSE events (`token`, `tool_call`, `tool_result`, `cards`, `cart`, `preview`, `done`, `error`). Includes strict untrusted-data framing and prompt-injection resilience.
   - `prompts.py`: System prompt enforcing untrusted data separation, clarifying questions on ambiguous requests, mandatory preview + explicit approval before `place_order`, and ₹2,000 double confirmation.
 - `app/routers/`:
   - `auth.py`: `/api/auth/signup`, `/api/auth/login`, `/api/auth/me`, `PUT /api/auth/me`, and exact evaluator endpoint `POST /api/eval/token`.

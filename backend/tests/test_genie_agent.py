@@ -51,8 +51,18 @@ def test_groq_tool_declarations_match_exact_eight_tools():
 
 
 def test_groq_cost_estimation():
-    assert settings.GROQ_MODEL == "llama-3.3-70b-versatile"
-    assert estimate_cost_usd("llama-3.3-70b-versatile", 1_000_000, 1_000_000) == 1.38
+    assert settings.GROQ_MODEL == "openai/gpt-oss-120b"
+    assert estimate_cost_usd("openai/gpt-oss-120b", 1_000_000, 1_000_000) == 1.04
+
+
+def test_groq_model_env_override_and_blank_fallback(monkeypatch):
+    from app.config import DEFAULT_GROQ_MODEL, Settings
+
+    monkeypatch.setenv("GROQ_MODEL", "custom/override-model")
+    assert Settings().GROQ_MODEL == "custom/override-model"
+
+    monkeypatch.setenv("GROQ_MODEL", "   ")
+    assert Settings().GROQ_MODEL == DEFAULT_GROQ_MODEL
 
 
 @pytest.mark.parametrize(
@@ -263,7 +273,7 @@ def test_genie_agent_blocks_unconfirmed_place_order_and_streams_mcp_trace(client
     assert place_res["error"]["code"] == "EXPLICIT_CONFIRMATION_REQUIRED"
 
     meta_ev = next(v for k, v in events if k == "meta")
-    assert meta_ev["model"] == "llama-3.3-70b-versatile"
+    assert meta_ev["model"] == "openai/gpt-oss-120b"
     assert meta_ev["tool_calls"] == 4
 
     after_orders = db_session.query(Order).filter(Order.user_id == me["id"]).count()

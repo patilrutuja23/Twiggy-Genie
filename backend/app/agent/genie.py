@@ -26,16 +26,16 @@ from app.agent.prompts import (
     is_explicit_high_value_confirmation,
     is_explicit_order_confirmation,
 )
-from app.config import settings
+from app.config import DEFAULT_GROQ_MODEL, settings
 from app.mcp_server.tools import MCP_TOOL_DISPATCH, current_bearer_token
 from app.models.user import User
 
 # Groq public pricing per 1M tokens (input, output) — used for eval cost tracking.
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
+    "openai/gpt-oss-120b": (0.33, 0.71),
+    "openai/gpt-oss-20b": (0.075, 0.30),
     "llama-3.3-70b-versatile": (0.59, 0.79),
     "llama-3.1-8b-instant": (0.05, 0.08),
-    "openai/gpt-oss-120b": (0.15, 0.60),
-    "openai/gpt-oss-20b": (0.075, 0.30),
 }
 
 ALLOWED_TOOL_ARGS: dict[str, set[str]] = {
@@ -60,7 +60,7 @@ ALLOWED_TOOL_ARGS: dict[str, set[str]] = {
 
 
 def estimate_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
-    in_rate, out_rate = MODEL_PRICING_PER_1M.get(model, (0.59, 0.79))
+    in_rate, out_rate = MODEL_PRICING_PER_1M.get(model, (0.33, 0.71))
     return round((input_tokens / 1_000_000) * in_rate + (output_tokens / 1_000_000) * out_rate, 6)
 
 
@@ -270,7 +270,7 @@ def _classify_groq_error(exc: Exception) -> tuple[str, str]:
         return (
             "GROQ_MODEL_UNAVAILABLE",
             f"The configured Groq model (`{settings.GROQ_MODEL}`) is unavailable or decommissioned. "
-            "Update `GROQ_MODEL` to a supported model (such as `llama-3.3-70b-versatile`) in Render / `backend/.env`.",
+            f"Update `GROQ_MODEL` to a supported model (default `{DEFAULT_GROQ_MODEL}`) in Render / `backend/.env`.",
         )
     if exc_name == "PermissionDeniedError" or status_code == 403 or "permission_denied" in lower:
         return (

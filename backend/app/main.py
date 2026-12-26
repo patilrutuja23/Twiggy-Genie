@@ -54,7 +54,13 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
     # Run the official MCP Streamable HTTP session manager inside FastAPI lifespan.
     async with mcp.session_manager.run():
-        logger.info("Twiggy Genie started (env=%s, db=%s)", settings.ENV, settings.normalized_database_url.split("://")[0])
+        logger.info(
+            "Twiggy Genie started (env=%s, db=%s, groq_model=%s, groq_key_set=%s)",
+            settings.ENV,
+            settings.normalized_database_url.split("://")[0],
+            settings.GROQ_MODEL,
+            bool(settings.GROQ_API_KEY),
+        )
         yield
 
 

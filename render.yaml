@@ -21,7 +21,7 @@ services:
       - key: GROQ_API_KEY
         sync: false # Set your Groq API key from https://console.groq.com/keys
       - key: GROQ_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b
       - key: CORS_ORIGINS
         sync: false # Set to your Vercel frontend URL, e.g. https://twiggy-genie.vercel.app
       - key: DELIVERY_FEE_FLAT

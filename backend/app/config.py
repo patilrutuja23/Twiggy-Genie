@@ -2,7 +2,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 
 class Settings(BaseSettings):
@@ -24,9 +27,17 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 1440  # 24h
 
-    # Groq AI
+    # Groq AI (GROQ_MODEL env var always overrides DEFAULT_GROQ_MODEL)
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = DEFAULT_GROQ_MODEL
+
+    @field_validator("GROQ_MODEL", mode="before")
+    @classmethod
+    def _normalize_groq_model(cls, v: object) -> str:
+        if v is None:
+            return DEFAULT_GROQ_MODEL
+        cleaned = str(v).strip()
+        return cleaned or DEFAULT_GROQ_MODEL
 
     # Commerce rules
     DELIVERY_FEE_FLAT: int = 35
